@@ -1,0 +1,32 @@
+{
+  "name": "qqbot-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Embedded DeepSeek Harness host for a QQ bot: persistent agent sessions driven by the official QQ Bot API (node-qqbot).",
+  "scripts": {
+    "start": "node src/index.ts",
+    "selftest": "node src/index.ts --self-test",
+    "test:official": "node scripts/test-official-client.mjs",
+    "test:manager": "node scripts/test-manager.mjs",
+    "test:hot-reload": "node scripts/test-hot-reload.mjs",
+    "test:no-duplicate": "node scripts/test-no-duplicate.mjs",
+    "test:auth-failure": "node scripts/test-auth-failure.mjs",
+    "test:cli": "node scripts/test-cli-prompt.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/cordis-plugin-group": "^1.0.1",
+    "@deepseek-ai/cordis-plugin-include": "^1.0.6",
+    "@deepseek-ai/cordis-plugin-loader": "^1.0.2",
+    "@deepseek-ai/dsh-app-boot": "^0.1.0-rc.6",
+    "@deepseek-ai/dsh-base": "^0.1.0-rc.6",
+    "@deepseek-ai/dsh-cmdline": "^0.1.0-rc.6",
+    "@deepseek-ai/dsh-headless": "^0.1.0-rc.6",
+    "axios": "^1.6.2",
+    "debug": "^4.3.4",
+    "form-data": "^4.0.0",
+    "js-yaml": "^4.2.0",
+    "qqbot-host": "workspace:*"
+  }
+}

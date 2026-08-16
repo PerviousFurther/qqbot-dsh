@@ -1,0 +1,74 @@
+# Overlay applied after @deepseek-ai/dsh-base and @deepseek-ai/dsh-headless.
+#
+# The headless bundle mounts a one-shot runner that submits a single task and
+# exits the process. Here we disable both of its rows and mount the persistent
+# qqbot-host plugin instead, which keeps agents alive across QQ messages.
+#
+# Overriding the persona (optional): the headless bundle sets a coding-agent
+# persona. To give the bot a friendlier chat persona, uncomment and edit:
+# - id: system-prompt
+#   config:
+#     persona: >-
+#       You are a helpful QQ chat assistant. Reply in Chinese, be concise.
+
+- id: headless-startup
+  disabled: true
+
+- id: headless-runner
+  disabled: true
+
+- insert:
+    - id: qqbot-host
+      name: qqbot-host
+      config:
+        # —— 官方 QQ 开放平台（唯一网关；QQBot/ 目录，node-qqbot）——
+        # 到 https://q.qq.com 创建机器人 → 开发设置里拿 AppID / AppSecret。
+        # sandbox=true 走沙箱环境（无需公网域名/备案，但只有"体验成员"能互动）；
+        # 正式上线：sandbox 改 false，且消息里的 URL 需在管理端配置（未配置会被拒）。
+        qqbot:
+          qq: ''   # 机器人 QQ 号（仅日志用）
+          appId: ''          # ★ AppID（留空 = 首次启动时在控制台交互输入，自动写回这里）
+          clientSecret: ''   # ★ AppSecret（同上）
+          sandbox: true
+          reconnectDelayMs: 3000
+        # 白名单：官方 API 下用户标识是 **openid**（不是 QQ 号）。
+        # 首次运行后，从控制台"忽略白名单外消息"日志里抄自己的 openid 填进来；
+        # 留空 = 允许所有人。
+        allowlist: []
+        # 群聊中只在机器人被 @ 时回复（privateOnly 开启时群聊消息一律忽略）
+        requireAt: false
+        # 只响应私聊消息（群聊消息忽略）
+        privateOnly: true
+        ack: 不急不急，正在处理嘞~
+        maxReplyChars: 4000
+        # —— 模型提问（子例程调用）——
+        # 模型在对话中需要向你确认时（如退出计划模式、工具询问），会暂停当前
+        # 轮次并在此提问；你的下一条回复直接作为回答喂回模型（不消耗 token）。
+        # 回复选项编号或自由文本即可；回复「取消」中止提问。
+        # 提问最长等待时间（毫秒），0 = 不限时；超时后模型会收到超时提示。
+        questionTimeoutMs: 600000
+        # —— 思考过程 ——
+        # 把模型的思考（reasoning）流式转发到 QQ（💭 前缀），工具调用显示 🔧/✅/❌。
+        showThinking: true
+        # 思考转发节流：攒够该毫秒数发一条（越小越实时、消息越多）
+        thinkingThrottleMs: 2000
+        # 每轮最多转发多少字符的思考内容（超出截断，防止刷屏）
+        thinkingMaxChars: 4000
+        # —— 工作区 ——
+        # 默认工作区（新会话的工作目录）；不设 = 进程启动目录。
+        # 每个会话可用 /cwd <路径> 单独切换（会重置该会话并删除其持久化历史，
+        # 下一条消息才会真正以新目录创建会话）。
+        # defaultCwd: 'D:/work'
+        # —— 热重载 ——
+        # 进程内热重载：监听 packages/qqbot-host/src 与 config/qqbot.patch.yml，
+        # 改动保存后自动重新加载插件（不重启进程、不丢会话与参数）。
+        # 重载串行执行：若重载期间又有新保存，会排队等当前重载结束再跑一轮，
+        # 不会出现新旧实例同时连接网关的"多开"。
+        hotReload: true
+        # 本地参数指令（不调用 harness）：/settings 查看、
+        #   /cwd <路径> 切换工作目录（重置本会话）、/model <模型>、
+        #   /think <off|high|max> 思考深度、
+        #   /sandbox <read-only|workspace-write|danger-full-access> 沙盒访问权限、
+        #   /defaults 恢复默认、/stop 强制停止当前模型调用（不排队，立即生效）。
+        # 模型/思考深度改的是该 QQ 会话的 live selection，下一轮对话生效；
+        # 沙盒权限写入会话日志（sandbox/mode 事件），重启后依然生效。

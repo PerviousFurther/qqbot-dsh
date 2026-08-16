@@ -1,0 +1,6 @@
+[submodule "QQBot"]
+	path = QQBot
+	url = https://github.com/RedBeanN/QQBot.git
+[submodule "J-Space-Cognition-Suite-V3.6"]
+	path = J-Space-Cognition-Suite-V3.6
+	url = https://github.com/Tiger3807861189/J-Space-Cognition-Suite-V3.6.git

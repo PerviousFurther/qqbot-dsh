@@ -1,0 +1,3 @@
+# Empty entry list: the whole plugin tree is composed as patches over this
+# root (dsh-base, dsh-headless, then qqbot.patch.yml).
+[]

@@ -1,0 +1,31 @@
+# pnpm 11 配置：设置在 pnpm-workspace.yaml（.npmrc 已弃用）。
+#
+# storeDir 指向机器级全局 store（本机已有整套 @deepseek-ai 包），
+# 安装时几乎全部复用、无需网络下载。
+packages:
+  - packages/*
+
+# 依赖构建脚本审批（pnpm 11 默认忽略依赖的安装脚本）。
+# 全部 false：不运行这些脚本也不报错——
+# node-pty 自带 win32-x64 预编译二进制；koffi/protobufjs 的 dist 预构建；
+# dsh-subprocess-local / @google/genai 无实际需要的脚本。
+allowBuilds:
+  '@deepseek-ai/dsh-subprocess-local': false
+  '@google/genai': false
+  '@karinjs/node-pty': true
+  koffi: false
+  node-pty: false
+  protobufjs: false
+
+storeDir: C:/Users/86133/AppData/Local/pnpm/store
+
+# 全量提升：所有传递依赖符号链接到顶层 node_modules。
+# DSH 的 Cordis loader 用 Node 内部 resolver 从配置目录(baseUrl)向上解析裸包名，
+# 严格布局（默认）下找不到 bundle 行的传递依赖；提升后从项目根即可解析。
+hoistPattern:
+  - '*'
+publicHoistPattern:
+  - '*'
+
+# 无 TTY 环境下允许 pnpm 直接清空重装 node_modules（布局变化时）。
+confirmModulesPurge: false
